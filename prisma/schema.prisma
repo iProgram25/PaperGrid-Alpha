@@ -1,0 +1,105 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id               String             @id @default(uuid())
+  email            String             @unique
+  name             String
+  role             String             @default("student") // "admin" or "student"
+  avatar           String?
+  createdAt        DateTime           @default(now()) @map("created_at")
+  papers           Paper[]            @relation("UploadedBy")
+  savedPapers      SavedPaper[]
+  mistakes         Mistake[]
+  revisionActivity RevisionActivity[]
+
+  @@map("users")
+}
+
+model Subject {
+  id        String   @id
+  name      String
+  stream    String
+  class     String   @default("12")
+  icon      String
+  createdAt DateTime @default(now()) @map("created_at")
+  papers    Paper[]
+
+  @@map("subjects")
+}
+
+model Paper {
+  id               String             @id @default(uuid())
+  subjectId        String             @map("subject_id")
+  subject          Subject            @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  title            String
+  year             Int
+  set              String
+  class            String             @default("12")
+  stream           String             @default("Science")
+  difficulty       String             @default("Medium")
+  marks            Int                @default(70)
+  duration         Int                @default(180)
+  fileUrl          String             @map("file_url")
+  markingSchemeUrl String             @map("marking_scheme_url")
+  uploadedBy       String?            @map("uploaded_by")
+  uploader         User?              @relation("UploadedBy", fields: [uploadedBy], references: [id], onDelete: SetNull)
+  views            Int                @default(0)
+  downloads        Int                @default(0)
+  createdAt        DateTime           @default(now()) @map("created_at")
+  savedPapers      SavedPaper[]
+  mistakes         Mistake[]
+  activities       RevisionActivity[]
+
+  @@map("papers")
+}
+
+model SavedPaper {
+  id      String   @id @default(uuid())
+  userId  String   @map("user_id")
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paperId String   @map("paper_id")
+  paper   Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  savedAt DateTime @default(now()) @map("saved_at")
+
+  @@unique([userId, paperId])
+  @@map("saved_papers")
+}
+
+model Mistake {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paperId      String   @map("paper_id")
+  paper        Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  questionId   String   @map("question_id")
+  questionText String   @map("question_text")
+  notes        String   @default("")
+  weakTopic    String   @default("") @map("weak_topic")
+  resolved     Boolean  @default(false)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("mistakes")
+}
+
+model RevisionActivity {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paperId   String   @map("paper_id")
+  paper     Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  progress  Int      @default(0)
+  completed Boolean  @default(false)
+  score     Int?
+  timeSpent Int      @default(0) @map("time_spent")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([userId, paperId])
+  @@map("revision_activity")
+}

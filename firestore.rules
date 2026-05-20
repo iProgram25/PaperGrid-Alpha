@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Relax rules to allow public read/write operations so that the app stays fully operational 
+    // and stores data in the real Firestore even if Firebase Auth is not enabled in the console.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

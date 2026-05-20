@@ -1,0 +1,6 @@
+{
+  "name": "PaperGrid",
+  "description": "A premium CBSE academic workspace platform featuring interactive revision tracking, mistakes logs, robust past papers archives, and an immersive document workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

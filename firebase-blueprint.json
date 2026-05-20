@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile with role-based access control.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The firebase unique authentication UID." },
+        "name": { "type": "string", "description": "Display name of the user." },
+        "email": { "type": "string", "description": "Verified email address of the user." },
+        "role": { "type": "string", "enum": ["student", "admin"], "description": "Designated RBAC system role." },
+        "avatar": { "type": "string", "description": "URL link to profile photo or gravatar." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when account was birthed." }
+      },
+      "required": ["id", "name", "email", "role", "createdAt"]
+    },
+    "Subject": {
+      "title": "Academic Subject",
+      "description": "Metadata for high school CBSE curriculum subjects.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Logical unique identifier." },
+        "name": { "type": "string", "description": "Name of the study field, e.g., Mathematics." },
+        "stream": { "type": "string", "enum": ["Science", "Commerce", "Arts"], "description": "CBSE academic track/stream." },
+        "class": { "type": "string", "enum": ["10", "12"], "description": "High school grade standard level." },
+        "icon": { "type": "string", "description": "Lucide icon name represented as string." }
+      },
+      "required": ["id", "name", "stream", "class", "icon"]
+    },
+    "Paper": {
+      "title": "Board Exam Paper",
+      "description": "Comprehensive CBSE original past exam questionnaire.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Document ID." },
+        "subjectId": { "type": "string", "description": "Unique key matching a Subject." },
+        "title": { "type": "string", "description": "Official title, e.g., CBSE Class 12 Chemistry Exam." },
+        "year": { "type": "string", "description": "Academic board session year." },
+        "set": { "type": "string", "description": "Paper booklet set number or sequence count." },
+        "class": { "type": "string", "enum": ["10", "12"], "description": "Exam target grades standard." },
+        "stream": { "type": "string", "enum": ["Science", "Commerce", "Arts"], "description": "CBSE curriculum track." },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"], "description": "Calculated subjective challenge assessment." },
+        "marks": { "type": "integer", "description": "Maximum marks criteria." },
+        "duration": { "type": "integer", "description": "Duration allowed in minutes." },
+        "fileUrl": { "type": "string", "description": "Firebase Storage or URL referring to the Question Paper PDF." },
+        "markingSchemeUrl": { "type": "string", "description": "Firebase Storage or URL referring to the Marking Answer Guide PDF." },
+        "uploadedBy": { "type": "string", "description": "UID of the admin who uploaded this paper." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "subjectId", "title", "year", "set", "class", "fileUrl", "createdAt"]
+    },
+    "SavedPaper": {
+      "title": "Saved Paper Relation",
+      "description": "A subcollection joining users to bookmarked active papers.",
+      "type": "object",
+      "properties": {
+        "paperId": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paperId", "savedAt"]
+    },
+    "Mistake": {
+      "title": "Scribbled Mistake Tracker",
+      "description": "Record of revision mistakes student marked for study focus loops.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "questionId": { "type": "string" },
+        "notes": { "type": "string" },
+        "paperId": { "type": "string" },
+        "paperTitle": { "type": "string" },
+        "loggedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "questionId", "notes", "paperId", "loggedAt"]
+    },
+    "RevisionActivity": {
+      "title": "Active Study Progress",
+      "description": "User completion track details on active exam sessions.",
+      "type": "object",
+      "properties": {
+        "paperId": { "type": "string" },
+        "progress": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "timeSpent": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paperId", "progress", "completed", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Active student or administrator digital identity credentials."
+    },
+    "/subjects/{subjectId}": {
+      "schema": "Subject",
+      "description": "Global curricula subjects repository."
+    },
+    "/papers/{paperId}": {
+      "schema": "Paper",
+      "description": "Universal board exam past paper registry."
+    },
+    "/users/{userId}/savedPapers/{paperId}": {
+      "schema": "SavedPaper",
+      "description": "Self-managed folders of exam papers specific to index student."
+    },
+    "/users/{userId}/mistakes/{mistakeId}": {
+      "schema": "Mistake",
+      "description": "Scribbles on errors user marks during review loops."
+    },
+    "/users/{userId}/revisionActivity/{activityId}": {
+      "schema": "RevisionActivity",
+      "description": "Self-logged study progress metrics analytics."
+    }
+  }
+}

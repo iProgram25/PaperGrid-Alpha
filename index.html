@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PaperGrid - CBSE Past Papers & Revision Workspace</title>
+    <!-- pdf.js CDN for premium, high-performance, non-iframe canvas PDF loading -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script>
+      // Warm up global worker to prevent any blocking loading states using secure Blob origin bypass
+      try {
+        const pdfjs = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+        if (pdfjs) {
+          const blobCode = 'importScripts("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js");';
+          const blob = new Blob([blobCode], { type: 'application/javascript' });
+          pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
+        }
+      } catch (err) {
+        console.warn("Global worker pre-load deferred:", err);
+      }
+    </script>
+  </head>
+  <body class="bg-[#050505]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
